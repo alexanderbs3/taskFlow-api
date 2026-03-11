@@ -39,5 +39,12 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    @Transactional
+    public User update(Long id, String name) {
+        User user = findById(id);
+        user.setName(name);
+        return userRepository.save(user);
+    }
+
 
 }
