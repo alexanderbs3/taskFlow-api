@@ -18,6 +18,8 @@ public interface TaskMapper {
     @Mapping(target = "project", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "priority",
+            expression = "java(request.priority() != null ? request.priority() : br.leetjourney.taskflowapi.domain.enums.TaskPriority.MEDIUM)")
     @Mapping(target = "assignedTo",
             expression = "java(mapAssignedTo(request.assignedToId()))")
     Task toEntity(CreateTaskRequest request);
@@ -27,6 +29,8 @@ public interface TaskMapper {
     @Mapping(target = "project", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "priority",
+            expression = "java(request.priority() != null ? request.priority() : br.leetjourney.taskflowapi.domain.enums.TaskPriority.MEDIUM)")
     @Mapping(target = "assignedTo",
             expression = "java(mapAssignedTo(request.assignedToId()))")
     Task toEntity(UpdateTaskRequest request);

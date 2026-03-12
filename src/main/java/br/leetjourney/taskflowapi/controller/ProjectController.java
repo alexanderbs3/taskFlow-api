@@ -11,6 +11,7 @@ import br.leetjourney.taskflowapi.dto.response.ProjectResponse;
 import br.leetjourney.taskflowapi.dto.response.ProjectSummaryResponse;
 import br.leetjourney.taskflowapi.mapper.ProjectMapper;
 import br.leetjourney.taskflowapi.service.ProjectService;
+import br.leetjourney.taskflowapi.util.SecurityUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -29,16 +30,14 @@ public class ProjectController {
     private final ProjectService projectService;
     private final ProjectMapper projectMapper;
 
-
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<ProjectSummaryResponse>>> listProjects(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @RequestParam(required = false) ProjectStatus status,
             @PageableDefault(size = 10, sort = "createdAt",
                     direction = Sort.Direction.DESC) Pageable pageable) {
 
         Page<ProjectSummaryResponse> page = projectService
-                .findAllByOwner(currentUserId, status, pageable)
+                .findAllByOwner(SecurityUtils.getCurrentUserId(), status, pageable)
                 .map(projectMapper::toSummaryResponse);
 
         return ResponseEntity.ok(ApiResponse.ok(PageResponse.from(page)));
@@ -46,21 +45,21 @@ public class ProjectController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProjectResponse>> getProject(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long id) {
 
-        Project project = projectService.findByIdAndOwner(id, currentUserId);
+        Project project = projectService.findByIdAndOwner(
+                id, SecurityUtils.getCurrentUserId());
         return ResponseEntity.ok(
                 ApiResponse.ok(projectMapper.toResponse(project)));
     }
 
     @PostMapping
     public ResponseEntity<ApiResponse<ProjectResponse>> createProject(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @Valid @RequestBody CreateProjectRequest request) {
 
         Project project = projectMapper.toEntity(request);
-        Project saved = projectService.create(project, currentUserId);
+        Project saved = projectService.create(
+                project, SecurityUtils.getCurrentUserId());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -69,12 +68,12 @@ public class ProjectController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ProjectResponse>> updateProject(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long id,
             @Valid @RequestBody UpdateProjectRequest request) {
 
         Project updatedData = projectMapper.toEntity(request);
-        Project saved = projectService.update(id, currentUserId, updatedData);
+        Project saved = projectService.update(
+                id, SecurityUtils.getCurrentUserId(), updatedData);
 
         return ResponseEntity.ok(ApiResponse.ok(
                 "Project updated successfully",
@@ -83,12 +82,11 @@ public class ProjectController {
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<ProjectResponse>> updateProjectStatus(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long id,
             @Valid @RequestBody UpdateProjectStatusRequest request) {
 
         Project updated = projectService.updateStatus(
-                id, currentUserId, request.status());
+                id, SecurityUtils.getCurrentUserId(), request.status());
 
         return ResponseEntity.ok(ApiResponse.ok(
                 "Project status updated successfully",
@@ -97,12 +95,10 @@ public class ProjectController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteProject(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long id) {
 
-        projectService.delete(id, currentUserId);
+        projectService.delete(id, SecurityUtils.getCurrentUserId());
         return ResponseEntity.ok(
                 ApiResponse.noContent("Project deleted successfully"));
     }
 }
-

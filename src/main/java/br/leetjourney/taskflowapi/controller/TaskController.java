@@ -10,7 +10,9 @@ import br.leetjourney.taskflowapi.dto.response.ApiResponse;
 import br.leetjourney.taskflowapi.dto.response.PageResponse;
 import br.leetjourney.taskflowapi.dto.response.TaskResponse;
 import br.leetjourney.taskflowapi.mapper.TaskMapper;
+
 import br.leetjourney.taskflowapi.service.TaskService;
+import br.leetjourney.taskflowapi.util.SecurityUtils;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -31,7 +33,6 @@ public class TaskController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<TaskResponse>>> listTasks(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long projectId,
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(required = false) TaskPriority priority,
@@ -40,7 +41,7 @@ public class TaskController {
                     direction = Sort.Direction.DESC) Pageable pageable) {
 
         Page<TaskResponse> page = taskService
-                .findAllByProject(projectId, currentUserId,
+                .findAllByProject(projectId, SecurityUtils.getCurrentUserId(),
                         status, priority, assignedToId, pageable)
                 .map(taskMapper::toResponse);
 
@@ -49,12 +50,11 @@ public class TaskController {
 
     @GetMapping("/{taskId}")
     public ResponseEntity<ApiResponse<TaskResponse>> getTask(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long projectId,
             @PathVariable Long taskId) {
 
         Task task = taskService.findByIdAndProject(
-                taskId, projectId, currentUserId);
+                taskId, projectId, SecurityUtils.getCurrentUserId());
 
         return ResponseEntity.ok(
                 ApiResponse.ok(taskMapper.toResponse(task)));
@@ -62,27 +62,27 @@ public class TaskController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<TaskResponse>> createTask(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long projectId,
             @Valid @RequestBody CreateTaskRequest request) {
 
         Task task = taskMapper.toEntity(request);
-        Task saved = taskService.create(task, projectId, currentUserId);
+        Task saved = taskService.create(
+                task, projectId, SecurityUtils.getCurrentUserId());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.created(taskMapper.toResponse(saved)));
     }
+
     @PutMapping("/{taskId}")
     public ResponseEntity<ApiResponse<TaskResponse>> updateTask(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long projectId,
             @PathVariable Long taskId,
             @Valid @RequestBody UpdateTaskRequest request) {
 
         Task updatedData = taskMapper.toEntity(request);
         Task saved = taskService.update(
-                taskId, projectId, currentUserId, updatedData);
+                taskId, projectId, SecurityUtils.getCurrentUserId(), updatedData);
 
         return ResponseEntity.ok(ApiResponse.ok(
                 "Task updated successfully",
@@ -91,13 +91,12 @@ public class TaskController {
 
     @PatchMapping("/{taskId}/status")
     public ResponseEntity<ApiResponse<TaskResponse>> updateTaskStatus(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long projectId,
             @PathVariable Long taskId,
             @Valid @RequestBody UpdateTaskStatusRequest request) {
 
         Task updated = taskService.updateStatus(
-                taskId, projectId, currentUserId, request.status());
+                taskId, projectId, SecurityUtils.getCurrentUserId(), request.status());
 
         return ResponseEntity.ok(ApiResponse.ok(
                 "Task status updated successfully",
@@ -106,11 +105,10 @@ public class TaskController {
 
     @DeleteMapping("/{taskId}")
     public ResponseEntity<ApiResponse<Void>> deleteTask(
-            @RequestHeader("X-User-Id") Long currentUserId,
             @PathVariable Long projectId,
             @PathVariable Long taskId) {
 
-        taskService.delete(taskId, projectId, currentUserId);
+        taskService.delete(taskId, projectId, SecurityUtils.getCurrentUserId());
         return ResponseEntity.ok(
                 ApiResponse.noContent("Task deleted successfully"));
     }

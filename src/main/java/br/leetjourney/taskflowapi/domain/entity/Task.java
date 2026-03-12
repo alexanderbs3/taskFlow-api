@@ -50,7 +50,11 @@ public class Task extends BaseEntity {
     @PrePersist
     protected void onCreate() {
         super.onCreate();
-        this.status = TaskStatus.TODO;
-        this.priority = TaskPriority.MEDIUM;
+        if (this.status == null) {
+            this.status = TaskStatus.TODO;
+        }
+        if (this.priority == null) {
+            this.priority = TaskPriority.MEDIUM;
+        }
     }
 }
