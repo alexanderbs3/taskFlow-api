@@ -6,5 +6,5 @@ public enum UserRole {
     ACTIVE,
     ON_HOLD,
     COMPLETED,
-    CANCELLED
+    ROLE_USER, CANCELLED
 }

@@ -3,9 +3,8 @@ package br.leetjourney.taskflowapi.domain.entity;
 import br.leetjourney.taskflowapi.domain.enums.ProjectStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.scheduling.config.Task;
+import lombok.experimental.SuperBuilder;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,14 +14,12 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-
-public class Project {
+@SuperBuilder
+public class Project extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
 
     @Column(nullable = false)
     private String name;
@@ -42,20 +39,10 @@ public class Project {
     @Builder.Default
     private List<Task> tasks = new ArrayList<>();
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
-
+    @Override
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        super.onCreate();
         this.status = ProjectStatus.PLANNING;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
     }
 }

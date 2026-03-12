@@ -7,6 +7,11 @@ spring:
     username: ${DB_USER:taskflow_user}
     password: ${DB_PASSWORD:taskflow_pass}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 20000
+      idle-timeout: 300000
 
   jpa:
     hibernate:
@@ -24,13 +29,35 @@ spring:
     baseline-on-migrate: true
     validate-on-migrate: true
 
+  mvc:
+    throw-exception-if-no-handler-found: true
+
+  web:
+    resources:
+      add-mappings: false
+
 server:
   port: 8080
-  servlet:
-    context-path: /
+  error:
+    include-message: never
+    include-stacktrace: never
 
 application:
   security:
     jwt:
       secret-key: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
-      expiration: 86400000 # 24 horas em milissegundos
+      expiration: 86400000
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    br.leetjourney: DEBUG
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

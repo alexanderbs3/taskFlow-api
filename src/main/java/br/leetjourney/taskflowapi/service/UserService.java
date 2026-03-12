@@ -17,24 +17,23 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-
     public User findById(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User", id));
     }
 
-
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with email: " + email));
     }
 
     @Transactional
     public User create(User user) {
         if (userRepository.existsByEmail(user.getEmail())) {
-            throw new BusinessException("Email already registered: " + user.getEmail());
+            throw new BusinessException(
+                    "Email already registered: " + user.getEmail());
         }
-
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
@@ -45,6 +44,4 @@ public class UserService {
         user.setName(name);
         return userRepository.save(user);
     }
-
-
 }
